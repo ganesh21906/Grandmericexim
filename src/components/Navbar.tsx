@@ -77,15 +77,17 @@ export function Navbar({ companyName = "GRANDMERIC EXIM", user }: NavbarProps) {
 
       {/* Main navigation */}
       <div className="corporate-container flex items-center justify-between py-3 gap-4">
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <Image
-            src="/images/logo.png"
-            alt={`${companyName} Logo`}
-            width={48}
-            height={48}
-            priority
-            className="h-11 w-11 sm:h-12 sm:w-12 object-contain shrink-0"
-          />
+        <Link href="/" className="flex items-center gap-3 group shrink-0">
+          <div className="h-11 w-11 sm:h-13 sm:w-13 shrink-0 flex items-center justify-center">
+            <Image
+              src="/images/logo.png"
+              alt={`${companyName} Logo`}
+              width={64}
+              height={64}
+              priority
+              className="h-full w-full object-contain scale-[1.35]"
+            />
+          </div>
           <div>
             <span className="block text-sm sm:text-base font-bold tracking-tight text-[#0B1B2B]">
               {companyName}

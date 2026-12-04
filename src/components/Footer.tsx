@@ -30,14 +30,16 @@ export function Footer({ settings }: FooterProps) {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <Image
-                src="/images/logo.png"
-                alt={`${companyName} Logo`}
-                width={48}
-                height={48}
-                className="h-11 w-11 object-contain shrink-0"
-              />
+            <div className="flex items-center gap-3">
+              <div className="h-12 w-12 shrink-0 flex items-center justify-center">
+                <Image
+                  src="/images/logo.png"
+                  alt={`${companyName} Logo`}
+                  width={64}
+                  height={64}
+                  className="h-full w-full object-contain scale-[1.35]"
+                />
+              </div>
               <span className="text-base font-bold tracking-tight text-white">
                 {companyName}
               </span>
