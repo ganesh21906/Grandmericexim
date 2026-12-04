@@ -1,0 +1,257 @@
+// GRANDMERIC EXIM - Prisma Database Schema
+// Local Dev: SQLite ("file:./dev.db")
+// Production: Switch provider to "postgresql" and update DATABASE_URL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  name                String
+  email               String   @unique
+  passwordHash        String
+  companyName         String?
+  country             String?
+  phone               String?
+  businessRole        String?  // IMPORTER, MANUFACTURER, SUPPLIER, DISTRIBUTOR, PARTNER
+  role                String   @default("USER") // USER | ADMIN
+  status              String   @default("ACTIVE") // ACTIVE | RESTRICTED | SUSPENDED
+  emailVerified       Boolean  @default(false)
+  contactPreferences  String?  // JSON string: { emailUpdates, whatsappUpdates, enquiryAlerts }
+  membershipPlanId    String?
+  membershipPlan      MembershipPlan? @relation(fields: [membershipPlanId], references: [id])
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  savedProducts       SavedProduct[]
+  savedListings       SavedListing[]
+  buyerEnquiries      BuyerEnquiry[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products    Product[]
+}
+
+model Product {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  shortSummary    String
+  description     String
+  images          String   // JSON array of image URLs
+  specifications  String   // JSON array of { label, value }
+  packagingInfo   String
+  variations      String   // JSON array of strings
+  moq             String?  // Nullable; displayed as "Available on request" if null
+  hsnCode         String?  // Nullable; displayed as "Available on request" if null
+  origin          String   @default("Tamil Nadu, India")
+  isFeatured      Boolean  @default(false)
+  isPublished     Boolean  @default(true)
+  viewCount       Int      @default(0)
+  seoTitle        String?
+  seoDescription  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  savedBy         SavedProduct[]
+}
+
+model BuyerEnquiry {
+  id                    String   @id @default(cuid())
+  referenceId           String   @unique
+  userId                String?
+  user                  User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  buyerName             String
+  country               String
+  contactPerson         String
+  email                 String
+  phone                 String
+  productRequired       String
+  specifications        String
+  estimatedQuantity     String
+  destinationCountry    String
+  packagingRequirements String?
+  additionalNotes       String?
+  documentUrl           String?
+  status                String   @default("NEW") // NEW | REVIEWING | QUOTED | FOLLOW_UP | CLOSED
+  internalNotes         String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model SupplierApplication {
+  id                   String   @id @default(cuid())
+  referenceId          String   @unique
+  businessName         String
+  contactPerson        String
+  email                String
+  phone                String
+  country              String
+  location             String
+  productCategory      String
+  productsSupplied     String
+  businessType         String   // MANUFACTURER | WHOLESALER | TRADER | EXPORTER
+  productionCapacity   String?
+  website              String?
+  catalogueUrl         String?
+  businessIntroduction String
+  additionalInfo       String?
+  status               String   @default("PENDING") // PENDING | UNDER_REVIEW | APPROVED | REJECTED
+  internalNotes        String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  company   String?
+  email     String
+  phone     String?
+  country   String?
+  subject   String
+  message   String
+  status    String   @default("UNREAD") // UNREAD | READ | REPLIED
+  createdAt DateTime @default(now())
+}
+
+model DirectoryListing {
+  id              String   @id @default(cuid())
+  companyName     String
+  slug            String   @unique
+  category        String   // INDIAN_MANUFACTURER | INDIAN_SUPPLIER | WHOLESALER | EXPORTER | IMPORTER | INTERNATIONAL_DISTRIBUTOR
+  productCategory String
+  products        String   // Comma-separated or descriptive summary
+  country         String
+  location        String
+  description     String
+  website         String?
+  contactEmail    String?
+  contactPhone    String?
+  isVerified      Boolean  @default(false)
+  isPublished     Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
+  viewCount       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  savedBy         SavedListing[]
+}
+
+model SavedProduct {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model SavedListing {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   DirectoryListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, listingId])
+}
+
+model MembershipPlan {
+  id           String   @id @default(cuid())
+  code         String   @unique // FREE, PREMIUM_SUPPLIER, PREMIUM_BUYER
+  name         String
+  description  String
+  priceLabel   String   @default("Free")
+  features     String   // JSON array of strings
+  isEnabled    Boolean  @default(false)
+  isDefault    Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  users        User[]
+}
+
+model SiteSettings {
+  id                  String   @id @default("default")
+  companyName         String   @default("GRANDMERIC EXIM LLP")
+  tagline             String   @default("Connecting Indian Products to Global Markets.")
+  heroSubtitle        String   @default("Your trusted connection to Indian sourcing, international trade and global business opportunities.")
+  aboutIntro          String
+  contactEmail        String   @default("grandmericexim@gmail.com")
+  contactPhone        String   @default("+91 93456 32056 / +91 70105 32409")
+  whatsappNumber      String   @default("+91 93456 32056")
+  officeAddress       String   @default("73/10, 2nd Street, Sangarlingapuram, Kovilpatti - 628502, Tamil Nadu, India")
+  linkedinUrl         String?
+  twitterUrl          String?
+  facebookUrl         String?
+  instagramUrl        String?
+  llpNumber           String?  // Only displayed if populated after incorporation
+  iecNumber           String?  // Only displayed if populated
+  gstinNumber         String?  // Only displayed if populated
+  googleAnalyticsId   String?
+  seoTitle            String   @default("GRANDMERIC EXIM LLP | Indian Merchant Exporter & Global B2B Sourcing")
+  seoDescription      String   @default("GRANDMERIC EXIM LLP connects quality Indian manufacturers in Tamil Nadu—starting with Kovilpatti safety matches—with global importers and international buyers.")
+  directorySearches   Int      @default(0)
+  updatedAt           DateTime @updatedAt
+}
+
+model TeamMember {
+  id              String   @id @default(cuid())
+  name            String
+  designation     String
+  bio             String
+  teamGroup       String   @default("OPERATIONAL") // LEADERSHIP | OPERATIONAL
+  email           String?
+  phone           String?
+  photoUrl        String?
+  showPublicEmail Boolean  @default(false)
+  showPublicPhone Boolean  @default(false)
+  sortOrder       Int      @default(0)
+  isPublished     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model EmailLog {
+  id        String   @id @default(cuid())
+  to        String
+  subject   String
+  body      String
+  status    String   // SENT | LOGGED_NO_SMTP | FAILED
+  error     String?
+  createdAt DateTime @default(now())
+}
