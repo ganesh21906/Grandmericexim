@@ -43,18 +43,22 @@ const VALUE_PILLARS = [
 
 export default async function HomePage() {
   const [settings, categories, featuredProducts] = await Promise.all([
-    prisma.siteSettings.findUnique({ where: { id: "default" } }),
-    prisma.category.findMany({
-      where: { isActive: true },
-      include: { _count: { select: { products: true } } },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.product.findMany({
-      where: { isPublished: true, isFeatured: true },
-      include: { category: true },
-      take: 3,
-      orderBy: { createdAt: "desc" },
-    }),
+    prisma.siteSettings.findUnique({ where: { id: "default" } }).catch(() => null),
+    prisma.category
+      .findMany({
+        where: { isActive: true },
+        include: { _count: { select: { products: true } } },
+        orderBy: { sortOrder: "asc" },
+      })
+      .catch(() => []),
+    prisma.product
+      .findMany({
+        where: { isPublished: true, isFeatured: true },
+        include: { category: true },
+        take: 3,
+        orderBy: { createdAt: "desc" },
+      })
+      .catch(() => []),
   ]);
 
   const tagline =

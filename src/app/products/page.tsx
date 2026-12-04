@@ -24,27 +24,31 @@ export default async function ProductsPage({
   const catSlug = category.trim();
 
   const [categories, products] = await Promise.all([
-    prisma.category.findMany({
-      where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.product.findMany({
-      where: {
-        isPublished: true,
-        ...(catSlug ? { category: { slug: catSlug } } : {}),
-        ...(query
-          ? {
-              OR: [
-                { name: { contains: query } },
-                { shortSummary: { contains: query } },
-                { origin: { contains: query } },
-              ],
-            }
-          : {}),
-      },
-      include: { category: true },
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-    }),
+    prisma.category
+      .findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+      })
+      .catch(() => []),
+    prisma.product
+      .findMany({
+        where: {
+          isPublished: true,
+          ...(catSlug ? { category: { slug: catSlug } } : {}),
+          ...(query
+            ? {
+                OR: [
+                  { name: { contains: query } },
+                  { shortSummary: { contains: query } },
+                  { origin: { contains: query } },
+                ],
+              }
+            : {}),
+        },
+        include: { category: true },
+        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      })
+      .catch(() => []),
   ]);
 
   return (

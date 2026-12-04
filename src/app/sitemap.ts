@@ -28,14 +28,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const [products, listings] = await Promise.all([
-    prisma.product.findMany({
-      where: { isPublished: true },
-      select: { slug: true, updatedAt: true },
-    }),
-    prisma.directoryListing.findMany({
-      where: { isPublished: true },
-      select: { slug: true, updatedAt: true },
-    }),
+    prisma.product
+      .findMany({
+        where: { isPublished: true },
+        select: { slug: true, updatedAt: true },
+      })
+      .catch(() => []),
+    prisma.directoryListing
+      .findMany({
+        where: { isPublished: true },
+        select: { slug: true, updatedAt: true },
+      })
+      .catch(() => []),
   ]);
 
   const productRoutes = products.map((p) => ({

@@ -14,13 +14,17 @@ export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
   const [settings, teamMembers] = await Promise.all([
-    prisma.siteSettings.findUnique({
-      where: { id: "default" },
-    }),
-    prisma.teamMember.findMany({
-      where: { isPublished: true },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    }),
+    prisma.siteSettings
+      .findUnique({
+        where: { id: "default" },
+      })
+      .catch(() => null),
+    prisma.teamMember
+      .findMany({
+        where: { isPublished: true },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+      })
+      .catch(() => []),
   ]);
 
   return (

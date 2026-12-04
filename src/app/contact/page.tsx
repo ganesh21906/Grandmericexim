@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: "default" },
-  });
+  const settings = await prisma.siteSettings
+    .findUnique({
+      where: { id: "default" },
+    })
+    .catch(() => null);
 
   const email = settings?.contactEmail || "grandmericexim@gmail.com";
   const phone = settings?.contactPhone || "+91 93456 32056 / +91 70105 32409";

@@ -37,30 +37,32 @@ export default async function DirectoryPage({
       .catch(() => {});
   }
 
-  const listings = await prisma.directoryListing.findMany({
-    where: {
-      isPublished: true,
-      ...(cat ? { category: cat } : {}),
-      ...(ctry ? { country: { contains: ctry } } : {}),
-      ...(loc ? { location: { contains: loc } } : {}),
-      ...(query
-        ? {
-            OR: [
-              { companyName: { contains: query } },
-              { products: { contains: query } },
-              { productCategory: { contains: query } },
-              { location: { contains: query } },
-              { country: { contains: query } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: [
-      { isFeatured: "desc" },
-      { isVerified: "desc" },
-      { companyName: "asc" },
-    ],
-  });
+  const listings = await prisma.directoryListing
+    .findMany({
+      where: {
+        isPublished: true,
+        ...(cat ? { category: cat } : {}),
+        ...(ctry ? { country: { contains: ctry } } : {}),
+        ...(loc ? { location: { contains: loc } } : {}),
+        ...(query
+          ? {
+              OR: [
+                { companyName: { contains: query } },
+                { products: { contains: query } },
+                { productCategory: { contains: query } },
+                { location: { contains: query } },
+                { country: { contains: query } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [
+        { isFeatured: "desc" },
+        { isVerified: "desc" },
+        { companyName: "asc" },
+      ],
+    })
+    .catch(() => []);
 
   return (
     <div className="bg-[#F8F9FB] min-h-screen">
