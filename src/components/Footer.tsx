@@ -32,11 +32,11 @@ export function Footer({ settings }: FooterProps) {
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
               <Image
-                src="/images/logo.jpg"
+                src="/images/logo.png"
                 alt={`${companyName} Logo`}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-md object-contain bg-white p-0.5 shrink-0"
+                width={48}
+                height={48}
+                className="h-11 w-11 object-contain shrink-0"
               />
               <span className="text-base font-bold tracking-tight text-white">
                 {companyName}
