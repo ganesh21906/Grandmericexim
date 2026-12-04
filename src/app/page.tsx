@@ -11,6 +11,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { safeJsonParse } from "@/lib/utils";
 import { EnquiryTriggerButton } from "@/components/EnquiryTriggerButton";
+import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from "@/lib/fallback-data";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export default async function HomePage() {
         include: { _count: { select: { products: true } } },
         orderBy: { sortOrder: "asc" },
       })
-      .catch(() => []),
+      .catch(() => FALLBACK_CATEGORIES),
     prisma.product
       .findMany({
         where: { isPublished: true, isFeatured: true },
@@ -58,7 +59,7 @@ export default async function HomePage() {
         take: 3,
         orderBy: { createdAt: "desc" },
       })
-      .catch(() => []),
+      .catch(() => FALLBACK_PRODUCTS),
   ]);
 
   const tagline =

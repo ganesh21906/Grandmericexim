@@ -5,6 +5,7 @@ import { ArrowRight, MapPin, Search } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { safeJsonParse } from "@/lib/utils";
 import { EnquiryTriggerButton } from "@/components/EnquiryTriggerButton";
+import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from "@/lib/fallback-data";
 
 export const metadata: Metadata = {
   title: "Products Catalogue",
@@ -29,7 +30,7 @@ export default async function ProductsPage({
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },
       })
-      .catch(() => []),
+      .catch(() => FALLBACK_CATEGORIES),
     prisma.product
       .findMany({
         where: {
@@ -48,7 +49,7 @@ export default async function ProductsPage({
         include: { category: true },
         orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
       })
-      .catch(() => []),
+      .catch(() => FALLBACK_PRODUCTS),
   ]);
 
   return (

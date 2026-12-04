@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Compass, Handshake, Layers, Shield, Target } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { OurTeamSection } from "@/components/OurTeamSection";
+import { FALLBACK_TEAM_MEMBERS } from "@/lib/fallback-data";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -24,7 +25,7 @@ export default async function AboutPage() {
         where: { isPublished: true },
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       })
-      .catch(() => []),
+      .catch(() => FALLBACK_TEAM_MEMBERS),
   ]);
 
   return (
